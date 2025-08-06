@@ -5,60 +5,56 @@ import com.example.demo.entity.Student;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 @CrossOrigin
 @RestController
 @RequestMapping("/group/students")
-
-
 public class StudentController {
 
+    // GET ALL STUDENTS
     @GetMapping
     public List<Student> getAllStudents() {
         return Db.students;
     }
 
+    // GET STUDENTS BY GROUP ID
     @GetMapping("/{groupId}")
     public List<Student> getStudentsInGroupId(@PathVariable Integer groupId) {
         List<Student> students = new ArrayList<>();
         for (Student student : Db.students) {
-            if (student.getGroupId() == groupId) {
+            if (groupId.equals(student.getGroupId())) {
                 students.add(student);
             }
         }
         return students;
     }
 
+    // DELETE STUDENT BY ID
     @DeleteMapping("/student/{id}")
-    public void deleteStudentsInGroupId(@PathVariable Integer id) {
-        for (Student student : Db.students) {
-            Db.students.remove(student);
-            return;
-        }
+    public void deleteStudentById(@PathVariable Integer id) {
+        // removeIf bilan osonroq:
+        Db.students.removeIf(student -> student.getId().equals(id));
     }
 
+    // CREATE NEW STUDENT
     @PostMapping("/post")
     public void createStudent(@RequestBody Student student) {
-        try {
-            student.setId(++Student.lastId);
-            Db.students.add(student);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        student.setId(++Student.lastId); // autoincrement
+        Db.students.add(student);
     }
+
+    // UPDATE EXISTING STUDENT
     @PutMapping("/put")
     public void updateStudent(@RequestBody Student newStudent) {
-        Student stud=null;
         for (Student student : Db.students) {
             if (student.getId().equals(newStudent.getId())) {
-                stud = student;
+                student.setLastName(newStudent.getLastName());
+                student.setFirstName(newStudent.getFirstName());
+                return;
             }
         }
-        stud.setLastName(newStudent.getLastName());
-        stud.setFirstName(newStudent.getFirstName());
-
+        // student topilmasa, hech nima qilinmaydi
     }
-
-
 }
